@@ -6,18 +6,23 @@
 <title>Калькулятор нормативных показателей — КРТ ул. Гвардейская, г. Казань</title>
 <style>
   :root {
-    --bg: #f4f6f9;
+    --bg: #f4f6f7;
     --card: #ffffff;
-    --ink: #1b2430;
-    --muted: #5a6778;
-    --line: #d9e0e8;
-    --line-soft: #e9eef4;
-    --accent: #1f4e78;
-    --accent-soft: #eef4fa;
-    --warn: #9a4a0c;
+    --ink: #2b333c;
+    --muted: #5d6772;
+    --line: #d9dfe4;
+    --line-soft: #eaedf0;
+    --accent: #2b333c;       /* Фирменный графитовый ДОМ.РФ */
+    --accent-deep: #012f42;  /* Тёмно-синий логотипа ДОМ.РФ */
+    --green: #8bc540;        /* Фирменный зелёный акцент ДОМ.РФ */
+    --green-dark: #6da128;
+    --green-soft: #f2f8ea;
+    --green-line: #cfe6ae;
+    --accent-soft: #f0f3f5;
+    --warn: #a04d0a;
     --radius: 10px;
-    --mono: "JetBrains Mono", "Consolas", "Segoe UI", monospace;
-    --sans: "Segoe UI", "Inter", system-ui, -apple-system, sans-serif;
+    --mono: Tahoma, Verdana, sans-serif;
+    --sans: Tahoma, Verdana, Geneva, sans-serif;
   }
 
   * { box-sizing: border-box; }
@@ -26,21 +31,24 @@
   .wrap { max-width: 1280px; margin: 0 auto; padding: 20px 24px 48px; }
 
   header {
-    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end;
-    gap: 12px; padding-bottom: 14px; border-bottom: 2px solid var(--accent); margin-bottom: 18px;
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 14px; padding-bottom: 14px; border-bottom: 3px solid var(--green); margin-bottom: 18px;
   }
-  header h1 { margin: 0; font-size: 20px; font-weight: 700; color: var(--accent); letter-spacing: -0.01em; }
-  header .sub { margin: 4px 0 0; font-size: 12.5px; color: var(--muted); }
+  .brand-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .domrf-logo { display: inline-flex; align-items: center; gap: 8px; padding-right: 14px; border-right: 1px solid var(--line); flex-shrink: 0; }
+  .domrf-logo svg { display: block; height: 30px; width: auto; }
+  header h1 { margin: 0; font-size: 19px; font-weight: 700; color: var(--accent-deep); letter-spacing: -0.01em; }
+  header .sub { margin: 4px 0 0; font-size: 12px; color: var(--muted); }
   .hdr-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 
   button {
-    font-family: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer;
-    padding: 7px 13px; border-radius: 7px; border: 1px solid var(--line);
+    font-family: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer;
+    padding: 8px 14px; border-radius: 7px; border: 1px solid var(--line);
     background: var(--card); color: var(--ink); transition: background .15s, border-color .15s;
   }
-  button:hover { border-color: var(--accent); background: var(--accent-soft); }
-  button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
-  button.primary:hover { background: #173b5c; }
+  button:hover { border-color: var(--green); background: var(--green-soft); }
+  button.primary { background: var(--green); color: #1b2410; border-color: var(--green); }
+  button.primary:hover { background: #7ab332; border-color: #7ab332; }
 
   .grid-controls {
     display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px;
@@ -52,7 +60,7 @@
     background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
     padding: 12px 14px; display: flex; flex-direction: column; gap: 6px;
   }
-  .ctrl.active { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(31, 78, 120, 0.12); }
+  .ctrl.active { border-color: var(--green); box-shadow: 0 0 0 2px rgba(139, 197, 64, 0.28); }
   .ctrl label { font-size: 11.8px; font-weight: 600; color: var(--muted); display: flex; justify-content: space-between; gap: 4px; min-height: 30px; align-items: flex-start; }
   .ctrl .num-row { display: flex; align-items: center; gap: 6px; }
   .ctrl input[type="number"] {
@@ -60,9 +68,9 @@
     border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; background: #fbfcfd;
     font-variant-numeric: tabular-nums;
   }
-  .ctrl input[type="number"]:focus { outline: none; border-color: var(--accent); background: #fff; }
+  .ctrl input[type="number"]:focus { outline: none; border-color: var(--green-dark); background: #fff; }
   .ctrl .unit { font-size: 11.5px; color: var(--muted); white-space: nowrap; }
-  .ctrl input[type="range"] { width: 100%; accent-color: var(--accent); margin: 2px 0 0; }
+  .ctrl input[type="range"] { width: 100%; accent-color: var(--green); margin: 2px 0 0; }
   .ctrl .hint { font-size: 11px; color: var(--muted); line-height: 1.3; }
   .ctrl .hint.warn-txt { color: var(--warn); }
 
@@ -84,11 +92,11 @@
   @media (max-width: 600px)  { .kpi-row { grid-template-columns: 1fr; } }
 
   .kpi {
-    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
-    padding: 11px 14px;
+    background: var(--card); border: 1px solid var(--line); border-top: 3px solid var(--green);
+    border-radius: var(--radius); padding: 11px 14px;
   }
   .kpi .k-lbl { font-size: 11.5px; color: var(--muted); margin-bottom: 4px; }
-  .kpi .k-val { font-family: var(--mono); font-size: 19px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ink); }
+  .kpi .k-val { font-family: var(--mono); font-size: 19px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--accent-deep); }
   .kpi .k-sub { font-size: 11px; margin-top: 3px; color: var(--muted); }
 
   .card {
@@ -122,25 +130,25 @@
     vertical-align: middle; text-align: left; font-size: 13px;
   }
   th {
-    background: var(--accent); color: #fff; font-weight: 600; font-size: 12.5px;
+    background: var(--accent-deep); color: #fff; font-weight: 700; font-size: 12px;
     position: sticky; top: 0; z-index: 2;
   }
   th.c, td.c { text-align: center; }
-  td.val { font-family: var(--mono); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  td.val { font-family: var(--mono); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--accent-deep); }
   tr.sec td {
-    background: var(--accent-soft); color: var(--accent); font-weight: 700;
-    font-size: 12.5px; padding: 7px 12px; border-top: 1px solid var(--line);
+    background: var(--green-soft); color: var(--accent-deep); font-weight: 700;
+    font-size: 12px; padding: 7px 12px; border-top: 1px solid var(--green-line); border-bottom: 1px solid var(--green-line);
   }
   tr:hover:not(.sec) td { background: #f9fbfd; }
   td.basis { font-size: 12px; color: var(--muted); }
 
   .doc-link {
     background: none; border: none; padding: 0; margin: 0; font: inherit;
-    color: var(--accent); text-align: left; cursor: pointer;
-    text-decoration: underline; text-decoration-color: rgba(31,78,120,0.4);
+    color: var(--accent-deep); text-align: left; cursor: pointer;
+    text-decoration: underline; text-decoration-color: var(--green);
     text-underline-offset: 2px; font-weight: 400;
   }
-  .doc-link:hover { background: none; border: none; color: #12314d; text-decoration-color: #12314d; }
+  .doc-link:hover { background: none; border: none; color: var(--green-dark); text-decoration-color: var(--green-dark); }
 
   .foot-note { font-size: 12px; color: var(--muted); margin-top: 8px; }
 
@@ -156,7 +164,7 @@
     overflow: hidden;
   }
   .modal-head {
-    padding: 13px 18px; background: var(--accent); color: #fff;
+    padding: 13px 18px; background: var(--accent-deep); color: #fff; border-bottom: 3px solid var(--green);
     display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
   }
   .modal-head h3 { margin: 0; font-size: 14.5px; font-weight: 700; line-height: 1.3; }
@@ -171,8 +179,8 @@
     font-size: 13.5px; line-height: 1.55; color: var(--ink);
   }
   .modal-quote {
-    margin: 0; padding: 12px 15px; background: #f6f8fb;
-    border-left: 3px solid var(--accent); border-radius: 4px; white-space: pre-line;
+    margin: 0; padding: 12px 15px; background: var(--green-soft);
+    border-left: 3px solid var(--green); border-radius: 4px; white-space: pre-line;
   }
   .modal-foot {
     padding: 10px 18px; background: #f8fafc; border-top: 1px solid var(--line);
@@ -184,7 +192,17 @@
 <div class="wrap">
   <header>
     <div>
-      <h1>Расчёт нормативных показателей — КРТ по ул. Гвардейская, г. Казань</h1>
+      <div class="brand-row">
+        <div class="domrf-logo" aria-label="ДОМ.РФ">
+          <svg viewBox="0 0 156 34" xmlns="http://www.w3.org/2000/svg">
+            <path d="M4 29V13.5L17 4L30 13.5V29H21.5V19H12.5V29H4Z" fill="#8BC540"/>
+            <text x="38" y="25" font-family="Tahoma, Verdana, sans-serif" font-size="21" font-weight="700" fill="#2B333C" letter-spacing="0.4">ДОМ</text>
+            <circle cx="96" cy="22.5" r="3" fill="#8BC540"/>
+            <text x="103" y="25" font-family="Tahoma, Verdana, sans-serif" font-size="21" font-weight="700" fill="#2B333C" letter-spacing="0.4">РФ</text>
+          </svg>
+        </div>
+        <h1>Расчёт нормативных показателей — КРТ по ул. Гвардейская, г. Казань</h1>
+      </div>
       <p class="sub">Все нормативные показатели рассчитываются от общей площади жилых помещений с учётом балконов, лоджий, террас и веранд (МНГП г. Казани). Ползунки синхронизированы взаимно.</p>
     </div>
     <div class="hdr-actions">
@@ -731,16 +749,16 @@ function exportXlsx() {
     `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
     `<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">` +
     `<fonts count="4">` +
-    `<font><sz val="10"/><name val="Arial"/></font>` +
-    `<font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Arial"/></font>` +
-    `<font><b/><sz val="10"/><color rgb="FF1F4E78"/><name val="Arial"/></font>` +
-    `<font><b/><sz val="10"/><color rgb="FF1B2430"/><name val="Arial"/></font>` +
+    `<font><sz val="10"/><name val="Tahoma"/></font>` +
+    `<font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Tahoma"/></font>` +
+    `<font><b/><sz val="10"/><color rgb="FF012F42"/><name val="Tahoma"/></font>` +
+    `<font><b/><sz val="10"/><color rgb="FF2B333C"/><name val="Tahoma"/></font>` +
     `</fonts>` +
     `<fills count="4">` +
     `<fill><patternFill patternType="none"/></fill>` +
     `<fill><patternFill patternType="gray125"/></fill>` +
-    `<fill><patternFill patternType="solid"><fgColor rgb="FF1F4E78"/></patternFill></fill>` +
-    `<fill><patternFill patternType="solid"><fgColor rgb="FFE9EFF7"/></patternFill></fill>` +
+    `<fill><patternFill patternType="solid"><fgColor rgb="FF012F42"/></patternFill></fill>` +
+    `<fill><patternFill patternType="solid"><fgColor rgb="FFF2F8EA"/></patternFill></fill>` +
     `</fills>` +
     `<borders count="2">` +
     `<border><left/><right/><top/><bottom/><diagonal/></border>` +
