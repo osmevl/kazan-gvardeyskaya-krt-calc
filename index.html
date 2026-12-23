@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Калькулятор нормативных показателей — КРТ ул. Гвардейская, г. Казань</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --card: #ffffff;
+    --ink: #1b2430;
+    --muted: #5a6778;
+    --line: #d9e0e8;
+    --line-soft: #e9eef4;
+    --accent: #1f4e78;
+    --accent-soft: #eef4fa;
+    --warn: #9a4a0c;
+    --radius: 10px;
+    --mono: "JetBrains Mono", "Consolas", "Segoe UI", monospace;
+    --sans: "Segoe UI", "Inter", system-ui, -apple-system, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 14px; line-height: 1.45; }
+
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 20px 24px 48px; }
+
+  header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end;
+    gap: 12px; padding-bottom: 14px; border-bottom: 2px solid var(--accent); margin-bottom: 18px;
+  }
+  header h1 { margin: 0; font-size: 20px; font-weight: 700; color: var(--accent); letter-spacing: -0.01em; }
+  header .sub { margin: 4px 0 0; font-size: 12.5px; color: var(--muted); }
+  .hdr-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  button {
+    font-family: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer;
+    padding: 7px 13px; border-radius: 7px; border: 1px solid var(--line);
+    background: var(--card); color: var(--ink); transition: background .15s, border-color .15s;
+  }
+  button:hover { border-color: var(--accent); background: var(--accent-soft); }
+  button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  button.primary:hover { background: #173b5c; }
+
+  .grid-controls {
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px;
+  }
+  @media (max-width: 1180px) { .grid-controls { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 720px)  { .grid-controls { grid-template-columns: 1fr; } }
+
+  .ctrl {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 12px 14px; display: flex; flex-direction: column; gap: 6px;
+  }
+  .ctrl.active { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(31, 78, 120, 0.12); }
+  .ctrl label { font-size: 11.8px; font-weight: 600; color: var(--muted); display: flex; justify-content: space-between; gap: 4px; min-height: 30px; align-items: flex-start; }
+  .ctrl .num-row { display: flex; align-items: center; gap: 6px; }
+  .ctrl input[type="number"] {
+    width: 100%; font-family: var(--mono); font-size: 17px; font-weight: 700; color: var(--ink);
+    border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; background: #fbfcfd;
+    font-variant-numeric: tabular-nums;
+  }
+  .ctrl input[type="number"]:focus { outline: none; border-color: var(--accent); background: #fff; }
+  .ctrl .unit { font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+  .ctrl input[type="range"] { width: 100%; accent-color: var(--accent); margin: 2px 0 0; }
+  .ctrl .hint { font-size: 11px; color: var(--muted); line-height: 1.3; }
+  .ctrl .hint.warn-txt { color: var(--warn); }
+
+  .params-bar {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 9px 14px; margin-bottom: 16px; display: flex; flex-wrap: wrap;
+    align-items: center; justify-content: space-between; gap: 14px; font-size: 12.5px; color: var(--muted);
+  }
+  .params-bar .pitem { display: flex; align-items: center; gap: 7px; }
+  .params-bar input[type="number"] {
+    width: 72px; font-family: var(--mono); font-size: 12.5px; font-weight: 600;
+    padding: 3px 6px; border: 1px solid var(--line); border-radius: 5px; color: var(--ink);
+  }
+
+  .kpi-row {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px;
+  }
+  @media (max-width: 1024px) { .kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 600px)  { .kpi-row { grid-template-columns: 1fr; } }
+
+  .kpi {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 11px 14px;
+  }
+  .kpi .k-lbl { font-size: 11.5px; color: var(--muted); margin-bottom: 4px; }
+  .kpi .k-val { font-family: var(--mono); font-size: 19px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ink); }
+  .kpi .k-sub { font-size: 11px; margin-top: 3px; color: var(--muted); }
+
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    overflow: hidden; margin-bottom: 18px;
+  }
+  .card-head {
+    padding: 11px 16px; background: #f8fafc; border-bottom: 1px solid var(--line);
+    display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+  }
+  .card-head h2 { margin: 0; font-size: 14px; font-weight: 700; color: var(--accent); }
+  .card-head .note { font-size: 12px; color: var(--muted); }
+
+  table { width: 100%; border-collapse: collapse; }
+  th, td {
+    padding: 8px 12px; border-bottom: 1px solid var(--line-soft);
+    vertical-align: middle; text-align: left; font-size: 13px;
+  }
+  th {
+    background: var(--accent); color: #fff; font-weight: 600; font-size: 12.5px;
+    position: sticky; top: 0; z-index: 2;
+  }
+  th.c, td.c { text-align: center; }
+  td.val { font-family: var(--mono); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  tr.sec td {
+    background: var(--accent-soft); color: var(--accent); font-weight: 700;
+    font-size: 12.5px; padding: 7px 12px; border-top: 1px solid var(--line);
+  }
+  tr:hover:not(.sec) td { background: #f9fbfd; }
+  td.basis { font-size: 12px; color: var(--muted); }
+
+  .doc-link {
+    background: none; border: none; padding: 0; margin: 0; font: inherit;
+    color: var(--accent); text-align: left; cursor: pointer;
+    text-decoration: underline; text-decoration-color: rgba(31,78,120,0.4);
+    text-underline-offset: 2px; font-weight: 400;
+  }
+  .doc-link:hover { background: none; border: none; color: #12314d; text-decoration-color: #12314d; }
+
+  .foot-note { font-size: 12px; color: var(--muted); margin-top: 8px; }
+
+  /* Modal dialog for verbatim document excerpts */
+  .modal-backdrop {
+    display: none; position: fixed; inset: 0; background: rgba(15, 25, 38, 0.45);
+    z-index: 100; align-items: center; justify-content: center; padding: 18px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--card); border-radius: 12px; border: 1px solid var(--line);
+    max-width: 680px; width: 100%; box-shadow: 0 18px 50px rgba(15, 25, 38, 0.22);
+    overflow: hidden;
+  }
+  .modal-head {
+    padding: 13px 18px; background: var(--accent); color: #fff;
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
+  }
+  .modal-head h3 { margin: 0; font-size: 14.5px; font-weight: 700; line-height: 1.3; }
+  .modal-head .m-doc { font-size: 11.5px; opacity: 0.88; margin-top: 2px; }
+  .modal-close {
+    background: rgba(255,255,255,0.16); color: #fff; border: none;
+    border-radius: 6px; padding: 3px 9px; font-size: 15px; line-height: 1.2; cursor: pointer;
+  }
+  .modal-close:hover { background: rgba(255,255,255,0.28); }
+  .modal-body {
+    padding: 16px 20px; max-height: 68vh; overflow-y: auto;
+    font-size: 13.5px; line-height: 1.55; color: var(--ink);
+  }
+  .modal-quote {
+    margin: 0; padding: 12px 15px; background: #f6f8fb;
+    border-left: 3px solid var(--accent); border-radius: 4px; white-space: pre-line;
+  }
+  .modal-foot {
+    padding: 10px 18px; background: #f8fafc; border-top: 1px solid var(--line);
+    display: flex; justify-content: flex-end;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Расчёт нормативных показателей — КРТ по ул. Гвардейская, г. Казань</h1>
+      <p class="sub">Все нормативные показатели рассчитываются от общей площади жилых помещений с учётом балконов, лоджий, террас и веранд (МНГП г. Казани). Ползунки синхронизированы взаимно.</p>
+    </div>
+    <div class="hdr-actions">
+      <button id="btnReset">Сбросить к исходным</button>
+      <button id="btnExportXlsx" class="primary">Скачать Excel (.xlsx)</button>
+    </div>
+  </header>
+
+  <div class="grid-controls">
+    <div class="ctrl" id="cardMngp">
+      <label><span>Площадь жилья по МНГП (с летними помещениями)</span></label>
+      <div class="num-row">
+        <input id="inMngp" type="number" step="500" min="10000" max="500000" value="200000" />
+        <span class="unit">кв.м</span>
+      </div>
+      <input id="rngMngp" type="range" min="10000" max="500000" step="500" value="200000" />
+      <span class="hint">База для всех расчётов МНГП и ПЗЗ</span>
+    </div>
+
+    <div class="ctrl" id="cardClean">
+      <label><span>Площадь квартир без балконов и лоджий</span></label>
+      <div class="num-row">
+        <input id="inClean" type="number" step="500" min="9425" max="471254" value="188500" />
+        <span class="unit">кв.м</span>
+      </div>
+      <input id="rngClean" type="range" min="9425" max="471254" step="500" value="188500" />
+      <span class="hint">Ч. 5 ст. 15 ЖК РФ; коэффициент перевода к МНГП: <span id="hintK">1,0610</span></span>
+    </div>
+
+    <div class="ctrl" id="cardDoo">
+      <label><span>Необходимые места в ДОО (радиус 500 м)</span></label>
+      <div class="num-row">
+        <input id="inDoo" type="number" step="1" min="62" max="1238" value="518" />
+        <span class="unit">мест</span>
+      </div>
+      <input id="rngDoo" type="range" min="62" max="1238" step="1" value="518" />
+      <span class="hint">Тянет площадь жилья, школу и все показатели</span>
+    </div>
+
+    <div class="ctrl" id="cardSch">
+      <label><span>Необходимые места в начальной школе (1–4 кл.)</span></label>
+      <div class="num-row">
+        <input id="inSch" type="number" step="1" min="0" max="1689" value="279" />
+        <span class="unit">мест</span>
+      </div>
+      <input id="rngSch" type="range" min="0" max="1689" step="1" value="279" />
+      <span class="hint" id="schHint">Тянет площадь жилья, ДОО и все показатели (порог 36% — 372 места)</span>
+    </div>
+
+    <div class="ctrl" id="cardComm">
+      <label><span>Встроенные коммерческие помещения</span></label>
+      <div class="num-row">
+        <input id="inComm" type="number" step="50" min="1739" max="60000" value="5300" />
+        <span class="unit">кв.м</span>
+      </div>
+      <input id="rngComm" type="range" min="1739" max="60000" step="50" value="5300" />
+      <span class="hint" id="commHint">Минимум по магазинам: 1 739 кв.м</span>
+    </div>
+  </div>
+
+  <div class="params-bar">
+    <div class="pitem">
+      <span>Коэф. перевода площади квартир в МНГП:</span>
+      <input id="inK" type="number" step="0.001" min="1.00" max="1.25" value="1.061" />
+    </div>
+    <div class="pitem">
+      <span>Нажмите на ссылку в столбце «Основание», чтобы открыть выдержку из документа.</span>
+    </div>
+  </div>
+
+  <div class="kpi-row">
+    <div class="kpi"><div class="k-lbl">Численность населения</div><div class="k-val" id="kpiPop">6 667</div><div class="k-sub">чел. (30 кв.м/чел.)</div></div>
+    <div class="kpi"><div class="k-lbl">Мест в ДОО (500 м)</div><div class="k-val" id="kpiDoo">518</div><div class="k-sub" id="kpiDooSub">ЗУ: 1,968 га</div></div>
+    <div class="kpi"><div class="k-lbl">Мест в нач. школе (500 м)</div><div class="k-val" id="kpiSch">279</div><div class="k-sub" id="kpiSchSub">ЗУ: 1,116 га</div></div>
+    <div class="kpi"><div class="k-lbl">Машино-места (всего)</div><div class="k-val" id="kpiPark">2 445</div><div class="k-sub" id="kpiParkSub">в т.ч. жильё 2 358 м/м</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <h2>Сводная ведомость нормативных показателей</h2>
+      <span class="note">Радиус доступности объектов образования — 500 м</span>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:42%">Тип инфраструктуры / требования</th>
+          <th class="c" style="width:14%">Единица измерения</th>
+          <th class="c" style="width:15%">Значение</th>
+          <th style="width:29%">Основание (пункт по ПЗЗ, МНГП)</th>
+        </tr>
+      </thead>
+      <tbody id="tblBody"></tbody>
+    </table>
+  </div>
+
+  <p class="foot-note">При площади жилья выше 219 780 кв.м по МНГП потребность превышает 36-процентный предел зачёта мест начальной школы (372 места, прим. 3 к табл. 5.1.1.1.1 МНГП г. Казани), поэтому для учащихся 5–11 классов требуется основная/средняя школа. Минимальная площадь встроенных коммерческих помещений определяется суммой нормативов магазинов местного уровня (86,93 кв.м общей площади на 10 тыс. кв.м жилой площади по МНГП).</p>
+</div>
+
+<!-- Modal dialog for verbatim excerpts -->
+<div class="modal-backdrop" id="docModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <h3 id="modalTitle">Выдержка из документа</h3>
+        <div class="m-doc" id="modalDoc"></div>
+      </div>
+      <button class="modal-close" id="modalClose" aria-label="Закрыть">&times;</button>
+    </div>
+    <div class="modal-body">
+      <blockquote class="modal-quote" id="modalQuote"></blockquote>
+    </div>
+    <div class="modal-foot">
+      <button id="modalCloseBtn">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const DOCS = {
+  mngp_area: {
+    title: "Приложение 1 — определение «Общая площадь квартир»",
+    doc: "МНГП г. Казани (Решение КГД от 14.12.2016 № 8-12, в ред. от 05.02.2021 № 3-4)",
+    quote: "«Общая площадь квартир — расчётная, для целей применения настоящих местных нормативов, площадь, включающая в себя площади всех отапливаемых помещений и площади с учётом понижающих коэффициентов для лоджий — 0,5, балконов — 0,3, террас — 0,3, веранд — 1,0.»"
+  },
+  jk_area: {
+    title: "Часть 5 статьи 15 ЖК РФ",
+    doc: "Жилищный кодекс Российской Федерации",
+    quote: "«Общая площадь жилого помещения состоит из суммы площади всех частей такого помещения, включая площадь помещений вспомогательного использования, предназначенных для удовлетворения гражданами бытовых и иных нужд, связанных с их проживанием в жилом помещении, за исключением балконов, лоджий, веранд и террас.»"
+  },
+  mngp_pop: {
+    title: "Пункт 4.2.1.1 — расчётная жилищная обеспеченность",
+    doc: "МНГП г. Казани (Решение КГД от 14.12.2016 № 8-12, в ред. от 28.02.2024 № 8-28)",
+    quote: "Для расчёта численности населения в проектах нового многоквартирного жилищного строительства применяется нормативная обеспеченность общей площадью квартир 30 кв.м на 1 человека (расчёт: общая площадь квартир по МНГП / 30)."
+  },
+  mngp_edu_doo: {
+    title: "Таблица 5.1.1.1.1 и п. 6.2.4.4 — ДОО",
+    doc: "МНГП г. Казани (ред. от 30.01.2026 № 2-5); табл. 35 ст. 37 ПЗЗ г. Казани",
+    quote: "Норматив минимальной обеспеченности дошкольными образовательными организациями (ДОО): 24 места на 10 тыс. кв.м общей площади квартир.\nРазмер земельного участка ДОО (при вместимости свыше 100 мест): 38 кв.м на 1 место.\n\nПункт 6.2.4.4 МНГП: наличие профицита (дефицита) мест в образовательных организациях в границах расчётного радиуса (500 м) рассчитывается по формуле x = a × b / c, где a — общий профицит/дефицит мест планировочного района, b — проектная мощность объекта образования, c — суммарная мощность объектов района."
+  },
+  mngp_edu_sch: {
+    title: "Таблица 5.1.1.1.1, примечание 3 и п. 6.2.4.4 — начальная школа",
+    doc: "МНГП г. Казани (в ред. Решения КГД от 30.01.2026 № 2-5)",
+    quote: "Норматив минимальной обеспеченности общеобразовательными организациями: 47 мест на 10 тыс. кв.м общей площади квартир.\nРазмер земельного участка начальной школы: 40 кв.м на 1 место.\n\nПримечание 3 к табл. 5.1.1.1.1: «Места в общеобразовательных организациях для учащихся начального общего образования включаются в расчёт не более чем 36% от расчётного количества.»"
+  },
+  mngp_trade_food: {
+    title: "Таблица 5.1.6.1 — магазины продовольственных товаров",
+    doc: "МНГП г. Казани (примечания 2 и 4)",
+    quote: "Магазины продовольственных товаров (гастроном, мини-маркет, специализированные магазины): 55,3 (23,3)* кв.м торговой площади на 10 тыс. кв.м общей площади квартир.\nВ скобках указан норматив объектов местного значения для размещения в составе жилой застройки.\nКоэффициент перевода торговой площади в общую площадь помещений: 3,1 кв.м на 1 кв.м торговой площади."
+  },
+  mngp_trade_nonfood: {
+    title: "Таблица 5.1.6.1 — магазины непродовольственных товаров",
+    doc: "МНГП г. Казани (примечания 2 и 4)",
+    quote: "Магазины непродовольственных товаров: 9,8 кв.м торговой площади на 10 тыс. кв.м общей площади квартир (норматив местного значения для встроенно-пристроенных помещений).\nКоэффициент перевода торговой площади в общую площадь помещений: 1,5 кв.м на 1 кв.м торговой площади."
+  },
+  pzz_park_perm: {
+    title: "Статья 26, примечание 10 — постоянные машино-места",
+    doc: "ПЗЗ г. Казани (Решение КГД от 16.08.2021 № 5-8)",
+    quote: "Базовый норматив постоянных машино-мест для многоэтажной жилой застройки (код 2.6): 1 машино-место на 80 кв.м общей площади квартир.\nДля реорганизуемых территорий допускается применение понижающего коэффициента 0,8 (снижение на 20%)."
+  },
+  pzz_park_guest: {
+    title: "Статья 26, примечание 21 — гостевые машино-места",
+    doc: "ПЗЗ г. Казани (Решение КГД от 16.08.2021 № 5-8)",
+    quote: "Гостевые машино-места для многоэтажной жилой застройки: 1 машино-место на 560 кв.м общей площади квартир.\nНа реорганизуемых территориях допускается размещение части гостевых машино-мест в подземных и многоуровневых паркингах."
+  },
+  pzz_park_comm: {
+    title: "Статья 26 — машино-места для встроенных коммерческих помещений",
+    doc: "ПЗЗ г. Казани (Решение КГД от 16.08.2021 № 5-8)",
+    quote: "Для встроенных и встроенно-пристроенных помещений общественного и торгового назначения расчёт выполняется по нормативу 1 машино-место на 80 кв.м общей площади."
+  },
+  pzz_evcs: {
+    title: "Пункт 2.9 статьи 44.2 — электрозарядные станции",
+    doc: "ПЗЗ г. Казани (глава 8.1)",
+    quote: "«2.9. Объекты-А должны быть обеспечены электрозарядными станциями для автомобилей из расчета не менее 1 электрозарядной станции на 10 тыс. кв. м общей площади квартир, но не менее 1 на дом. При этом электрозарядные станции должны быть обеспечены 1 дополнительным машино-местом (сверх установленного расчета).»"
+  },
+  mngp_green_pub: {
+    title: "Таблица 4.7.3.2.1 — озеленённые территории общего пользования",
+    doc: "МНГП г. Казани (раздел 4.7.3)",
+    quote: "Озеленённые территории общего пользования жилых кварталов (III уровень): 0,6 кв.м на 1 человека (размещаются самостоятельными контурами вне границ земельных участков МКД)."
+  },
+  mngp_dog: {
+    title: "Подпункт 5.1.8.5 — площадки для выгула собак",
+    doc: "МНГП г. Казани (в ред. Решения КГД от 30.01.2026 № 2-5)",
+    quote: "В составе озеленённых территорий общего пользования жилых кварталов предусматриваются площадки для выгула и дрессировки собак (расчёт: 400 × 20 / 50 = 160 кв.м при 200 тыс. кв.м общей площади квартир)."
+  },
+  pzz_green_yard: {
+    title: "Статья 28, пункты 1.1 и 1.3 — придомовое озеленение",
+    doc: "ПЗЗ г. Казани (Решение КГД от 16.08.2021 № 5-8)",
+    quote: "Базовый норматив озеленённых придомовых территорий для ВРИ 2.6: 20 кв.м на 100 кв.м общей площади квартир.\nПункт 1.3: при расположении многоквартирного дома в радиусе 500 м от озеленённых территорий общего пользования (парк, сквер, зона Р2 и др.) допускается уменьшение норматива придомового озеленения на 30%."
+  },
+  pzz_pl_kids: {
+    title: "Таблица 37, п. 2.1 ст. 44.2 — детские игровые площадки",
+    doc: "ПЗЗ г. Казани (глава 8.1)",
+    quote: "Норматив детских игровых площадок в границах земельных участков многоквартирных домов: 2,3 кв.м на 100 кв.м общей площади квартир (снижение не предусмотрено)."
+  },
+  pzz_pl_rest: {
+    title: "Таблица 37, п. 2.2 ст. 44.2 — площадки для отдыха взрослых",
+    doc: "ПЗЗ г. Казани (глава 8.1)",
+    quote: "Базовый норматив площадок для отдыха взрослого населения: 0,4 кв.м на 100 кв.м общей площади квартир. При наличии сквера в радиусе 500 м допускается снижение до 50%."
+  },
+  pzz_pl_sport: {
+    title: "Таблица 37, п. 2.3 ст. 44.2 — спортивные площадки",
+    doc: "ПЗЗ г. Казани (глава 8.1)",
+    quote: "Базовый норматив детских и взрослых спортивных площадок: 6,6 кв.м на 100 кв.м общей площади квартир. При размещении спортивного ядра/площадок в сквере в радиусе 500 м допускается снижение до 40%."
+  },
+};
+
+function openDocModal(key) {
+  const d = DOCS[key];
+  if (!d) return;
+  el("modalTitle").textContent = d.title;
+  el("modalDoc").textContent = d.doc;
+  el("modalQuote").textContent = d.quote;
+  el("docModal").classList.add("open");
+}
+function closeDocModal() {
+  el("docModal").classList.remove("open");
+}
+
+const C = {
+  dooDeficit500: 38.0,
+  schReserve500: 661.06,
+  commPer10kMin: 86.93,
+};
+const MAX_MNGP = 500000;
+const PRIMARY_CAP_MNGP = 219780;
+
+const fmtInt = n => Math.round(n).toLocaleString("ru-RU");
+const fmtDec = (n, d = 1) => n.toLocaleString("ru-RU", { minimumFractionDigits: d, maximumFractionDigits: d });
+const el = id => document.getElementById(id);
+
+let currentRows = [];
+
+function getK() { return Math.max(1.0, parseFloat(el("inK").value) || 1.061); }
+function calcDooNeed(sMngp) { return Math.max(0, Math.ceil(sMngp / 10000 * 24 + C.dooDeficit500 - 1e-6)); }
+function calcPrimNeed(sMngp) { return Math.max(0, Math.ceil(Math.max(0, sMngp / 10000 * 47 - C.schReserve500) - 1e-6)); }
+function calcCommMin(sMngp) { return Math.ceil((sMngp / 10000) * C.commPer10kMin); }
+
+function syncFromMngp(sMngp, sourceCard) {
+  const k = getK();
+  const clamped = Math.max(10000, Math.min(MAX_MNGP, Math.round(sMngp)));
+  const clean = Math.round(clamped / k);
+  const doo = calcDooNeed(clamped);
+  const sch = calcPrimNeed(clamped);
+  const commMin = calcCommMin(clamped);
+
+  if (sourceCard !== "cardMngp") { el("inMngp").value = clamped; el("rngMngp").value = clamped; }
+  else { el("rngMngp").value = clamped; }
+
+  const maxClean = Math.round(MAX_MNGP / k);
+  const minClean = Math.round(10000 / k);
+  el("inClean").min = minClean; el("inClean").max = maxClean;
+  el("rngClean").min = minClean; el("rngClean").max = maxClean;
+  if (sourceCard !== "cardClean") { el("inClean").value = clean; el("rngClean").value = clean; }
+
+  if (sourceCard !== "cardDoo") { el("inDoo").value = doo; el("rngDoo").value = doo; }
+  if (sourceCard !== "cardSch") { el("inSch").value = sch; el("rngSch").value = sch; }
+
+  el("inComm").min = commMin;
+  el("rngComm").min = commMin;
+  let commVal = parseFloat(el("inComm").value) || commMin;
+  if (commVal < commMin) commVal = commMin;
+  el("inComm").value = Math.round(commVal);
+  el("rngComm").value = Math.min(60000, Math.round(commVal));
+
+  render(clamped, clean, doo, sch, commVal, commMin, k, sourceCard);
+}
+
+function render(sMngp, sClean, dooSeats, schSeats, commM2, commMin, k, activeCard) {
+  document.querySelectorAll(".ctrl").forEach(c => c.classList.remove("active"));
+  if (activeCard) el(activeCard).classList.add("active");
+
+  el("hintK").textContent = fmtDec(k, 4);
+  const tenK = sMngp / 10000;
+  const pop = Math.round(sMngp / 30);
+
+  const dooPlotHa = dooSeats * 38 / 10000;
+  const schPlotHa = schSeats * 40 / 10000;
+
+  el("schHint").textContent = sMngp > PRIMARY_CAP_MNGP
+    ? "Превышен порог зачёта начальной школы (36%, 372 места) — для 5–11 кл. нужна основная школа"
+    : "Тянет площадь жилья, ДОО и все показатели (порог 36% — 372 места)";
+  el("schHint").className = sMngp > PRIMARY_CAP_MNGP ? "hint warn-txt" : "hint";
+  el("commHint").textContent = `Минимум по магазинам при ${fmtInt(sMngp)} кв.м: ${fmtInt(commMin)} кв.м`;
+
+  const parkPerm = Math.ceil(sMngp / 80 * 0.8);
+  const parkGuest = Math.ceil(sMngp / 560);
+  const parkComm = Math.ceil(commM2 / 80);
+  const evcs = Math.max(1, Math.ceil(tenK));
+  const parkTotal = parkPerm + parkGuest + parkComm + evcs;
+
+  const greenPub = pop * 0.6;
+  const dogArea = (sMngp / 500) * 0.4;
+  const greenYardBase = sMngp * 0.20;
+  const greenYardMin = greenYardBase * 0.70;
+  const plKids = sMngp * 0.023;
+  const plRestBase = sMngp * 0.004;
+  const plRestMin = plRestBase * 0.50;
+  const plSportBase = sMngp * 0.066;
+  const plSportMin = plSportBase * 0.60;
+
+  el("kpiPop").textContent = fmtInt(pop);
+  el("kpiDoo").textContent = fmtInt(dooSeats);
+  el("kpiDooSub").textContent = `ЗУ: ${fmtDec(dooPlotHa, 3)} га`;
+  el("kpiSch").textContent = fmtInt(schSeats);
+  el("kpiSchSub").textContent = `ЗУ: ${fmtDec(schPlotHa, 3)} га`;
+  el("kpiPark").textContent = fmtInt(parkTotal);
+  el("kpiParkSub").textContent = `в т.ч. жильё ${fmtInt(parkPerm + parkGuest)} м/м`;
+
+  currentRows = [
+    { sec: "1. Основные технико-экономические показатели территории" },
+    ["Общая площадь жилых помещений (с учётом балконов, лоджий, террас и веранд)", "кв.м", fmtInt(sMngp), "Приложение 1 к МНГП г. Казани", "mngp_area"],
+    ["Площадь квартир без учёта балконов, лоджий, террас и веранд", "кв.м", fmtInt(sClean), "Ч. 5 ст. 15 ЖК РФ; коэффициент перевода: " + fmtDec(k, 4), "jk_area"],
+    ["Расчётная численность населения", "чел.", fmtInt(pop), "П. 4.2.1.1 МНГП г. Казани (30 кв.м/чел.)", "mngp_pop"],
+    ["Встроенно-пристроенные коммерческие помещения", "кв.м", fmtInt(commM2), `Минимум по магазинам: ${fmtInt(commMin)} кв.м (табл. 5.1.6.1 МНГП)`, "mngp_trade_food"],
+
+    { sec: "2. Дошкольные образовательные организации и начальная школа (радиус 500 м)" },
+    ["Необходимое количество мест в ДОО", "мест", fmtInt(dooSeats), "Табл. 5.1.1.1.1 и п. 6.2.4.4 МНГП г. Казани; табл. 35 ст. 37 ПЗЗ", "mngp_edu_doo"],
+    ["Требуемая площадь земельных участков ДОО (38 кв.м/место)", "га", fmtDec(dooPlotHa, 3), "Табл. 5.1.1.1.1 МНГП г. Казани", "mngp_edu_doo"],
+    ["Необходимое количество мест в начальной школе (1–4 классы)", "мест", fmtInt(schSeats), "Табл. 5.1.1.1.1, прим. 3 и п. 6.2.4.4 МНГП г. Казани (зачёт до 36%)", "mngp_edu_sch"],
+    ["Требуемая площадь земельного участка начальной школы (40 кв.м/место)", "га", fmtDec(schPlotHa, 3), "Табл. 5.1.1.1.1 МНГП г. Казани", "mngp_edu_sch"],
+
+    { sec: "3. Торговля (магазины местного уровня)" },
+    ["Магазины продовольственные (23,3 кв.м торг. / коэф. 3,1)", "кв.м торг./общ.", `${fmtInt(tenK * 23.3)} / ${fmtInt(tenK * 23.3 * 3.1)}`, "Табл. 5.1.6.1 МНГП г. Казани, прим. 2 и 4", "mngp_trade_food"],
+    ["Магазины непродовольственные (9,8 кв.м торг. / коэф. 1,5)", "кв.м торг./общ.", `${fmtInt(tenK * 9.8)} / ${fmtInt(tenK * 9.8 * 1.5)}`, "Табл. 5.1.6.1 МНГП г. Казани, прим. 2 и 4", "mngp_trade_nonfood"],
+
+    { sec: "4. Машино-места и электрозарядные станции" },
+    ["Постоянные м/м жилой застройки (1/80 кв.м × 0,8)", "м/м", fmtInt(parkPerm), "Ст. 26 ПЗЗ г. Казани, прим. 10 (реорганизуемая территория)", "pzz_park_perm"],
+    ["Гостевые м/м жилой застройки (1/560 кв.м)", "м/м", fmtInt(parkGuest), "Ст. 26 ПЗЗ г. Казани, прим. 21", "pzz_park_guest"],
+    ["М/м встроенной коммерции (1/80 кв.м)", "м/м", fmtInt(parkComm), `Ст. 26 ПЗЗ г. Казани (при ${fmtInt(commM2)} кв.м)`, "pzz_park_comm"],
+    ["Электрозарядные станции и доп. м/м (1 на 10 тыс. кв.м)", "ЭЗС / м/м", `${fmtInt(evcs)} / ${fmtInt(evcs)}`, "П. 2.9 ст. 44.2 ПЗЗ г. Казани", "pzz_evcs"],
+    ["Итого автомобильных машино-мест", "м/м", fmtInt(parkTotal), "Ст. 26 и п. 2.9 ст. 44.2 ПЗЗ г. Казани", "pzz_evcs"],
+
+    { sec: "5. Озеленение и дворовые площадки" },
+    ["Озеленённые территории общего пользования (0,6 кв.м/чел.)", "кв.м", fmtDec(greenPub, 1), "Табл. 4.7.3.2.1 МНГП г. Казани", "mngp_green_pub"],
+    ["Площадки для выгула собак (в составе общ. озеленения)", "кв.м", fmtInt(dogArea), "Пп. 5.1.8.5 МНГП г. Казани (ред. 30.01.2026)", "mngp_dog"],
+    ["Придомовое озеленение ЗУ МКД (база 20% / со снижением −30%)", "кв.м", `${fmtInt(greenYardBase)} / ${fmtInt(greenYardMin)}`, "П. 1.1 и 1.3 ст. 28 ПЗЗ г. Казани (зоны Р2 в радиусе 500 м)", "pzz_green_yard"],
+    ["Детские игровые площадки (2,3 кв.м / 100 кв.м)", "кв.м", fmtInt(plKids), "Табл. 37 п. 2.1 ст. 44.2 ПЗЗ г. Казани", "pzz_pl_kids"],
+    ["Площадки отдыха взрослых (база 0,4 / снижение до 50%)", "кв.м", `${fmtInt(plRestMin)} (база ${fmtInt(plRestBase)})`, "Табл. 37 п. 2.2 ст. 44.2 ПЗЗ г. Казани", "pzz_pl_rest"],
+    ["Спортивные площадки (база 6,6 / снижение до 40%)", "кв.м", `${fmtInt(plSportMin)} (база ${fmtInt(plSportBase)})`, "Табл. 37 п. 2.3 ст. 44.2 ПЗЗ г. Казани", "pzz_pl_sport"],
+  ];
+
+  const tbody = el("tblBody");
+  tbody.innerHTML = "";
+  for (const r of currentRows) {
+    const tr = document.createElement("tr");
+    if (r.sec) {
+      tr.className = "sec";
+      tr.innerHTML = `<td colspan="4">${r.sec}</td>`;
+    } else {
+      const [name, unit, val, basis, docKey] = r;
+      tr.innerHTML = `<td>${name}</td><td class="c">${unit}</td><td class="c val">${val}</td><td class="basis"><button class="doc-link" data-doc="${docKey}">${basis}</button></td>`;
+    }
+    tbody.appendChild(tr);
+  }
+  tbody.querySelectorAll(".doc-link").forEach(btn => {
+    btn.addEventListener("click", () => openDocModal(btn.dataset.doc));
+  });
+}
+
+// Mutual bidirectional bindings
+el("inMngp").addEventListener("input", e => syncFromMngp(parseFloat(e.target.value) || 10000, "cardMngp"));
+el("rngMngp").addEventListener("input", e => { el("inMngp").value = e.target.value; syncFromMngp(parseFloat(e.target.value) || 10000, "cardMngp"); });
+
+el("inClean").addEventListener("input", e => {
+  const clean = parseFloat(e.target.value) || 9425;
+  el("rngClean").value = clean;
+  syncFromMngp(clean * getK(), "cardClean");
+});
+el("rngClean").addEventListener("input", e => {
+  const clean = parseFloat(e.target.value) || 9425;
+  el("inClean").value = clean;
+  syncFromMngp(clean * getK(), "cardClean");
+});
+
+el("inDoo").addEventListener("input", e => {
+  const doo = Math.max(62, Math.min(1238, parseFloat(e.target.value) || 62));
+  el("rngDoo").value = doo;
+  syncFromMngp(Math.max(10000, (doo - C.dooDeficit500) / 24 * 10000), "cardDoo");
+});
+el("rngDoo").addEventListener("input", e => {
+  const doo = parseFloat(e.target.value) || 62;
+  el("inDoo").value = doo;
+  syncFromMngp(Math.max(10000, (doo - C.dooDeficit500) / 24 * 10000), "cardDoo");
+});
+
+el("inSch").addEventListener("input", e => {
+  const sch = Math.max(0, Math.min(1689, parseFloat(e.target.value) || 0));
+  el("rngSch").value = sch;
+  syncFromMngp(Math.min(MAX_MNGP, (C.schReserve500 + sch) / 47 * 10000), "cardSch");
+});
+el("rngSch").addEventListener("input", e => {
+  const sch = parseFloat(e.target.value) || 0;
+  el("inSch").value = sch;
+  syncFromMngp(Math.min(MAX_MNGP, (C.schReserve500 + sch) / 47 * 10000), "cardSch");
+});
+
+el("inComm").addEventListener("input", e => {
+  const sMngp = parseFloat(el("inMngp").value) || 200000;
+  const cMin = calcCommMin(sMngp);
+  const val = Math.max(cMin, parseFloat(e.target.value) || cMin);
+  el("rngComm").value = Math.min(60000, val);
+  syncFromMngp(sMngp, "cardComm");
+});
+el("rngComm").addEventListener("input", e => {
+  el("inComm").value = e.target.value;
+  syncFromMngp(parseFloat(el("inMngp").value) || 200000, "cardComm");
+});
+
+el("inK").addEventListener("input", () => syncFromMngp(parseFloat(el("inMngp").value) || 200000, "cardMngp"));
+
+el("btnReset").addEventListener("click", () => {
+  el("inK").value = 1.061;
+  el("inComm").value = 5300;
+  el("rngComm").value = 5300;
+  el("inMngp").value = 200000;
+  el("rngMngp").value = 200000;
+  syncFromMngp(200000, null);
+});
+
+// Modal close listeners
+el("modalClose").addEventListener("click", closeDocModal);
+el("modalCloseBtn").addEventListener("click", closeDocModal);
+el("docModal").addEventListener("click", e => { if (e.target === el("docModal")) closeDocModal(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeDocModal(); });
+
+// ==================== PURE JS ZERO-DEPENDENCY XLSX (OOXML) EXPORT ====================
+function xmlEsc(s) {
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
+function crc32(bytes) {
+  let c = 0xFFFFFFFF;
+  for (let i = 0; i < bytes.length; i++) {
+    c ^= bytes[i];
+    for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (0xEDB88320 & -(c & 1));
+  }
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+
+function buildZip(files) {
+  const enc = new TextEncoder();
+  const parts = [];
+  const central = [];
+  let offset = 0;
+  const pushU16 = (arr, v) => { arr.push(v & 255, (v >>> 8) & 255); };
+  const pushU32 = (arr, v) => { arr.push(v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255); };
+
+  for (const f of files) {
+    const nameB = enc.encode(f.name);
+    const dataB = typeof f.data === "string" ? enc.encode(f.data) : f.data;
+    const crc = crc32(dataB);
+
+    const lh = [];
+    pushU32(lh, 0x04034b50); pushU16(lh, 20); pushU16(lh, 0x0800); pushU16(lh, 0);
+    pushU16(lh, 0); pushU16(lh, 0); pushU32(lh, crc); pushU32(lh, dataB.length); pushU32(lh, dataB.length);
+    pushU16(lh, nameB.length); pushU16(lh, 0);
+    const lhB = new Uint8Array(lh);
+    parts.push(lhB, nameB, dataB);
+
+    const ch = [];
+    pushU32(ch, 0x02014b50); pushU16(ch, 20); pushU16(ch, 20); pushU16(ch, 0x0800); pushU16(ch, 0);
+    pushU16(ch, 0); pushU16(ch, 0); pushU32(ch, crc); pushU32(ch, dataB.length); pushU32(ch, dataB.length);
+    pushU16(ch, nameB.length); pushU16(ch, 0); pushU16(ch, 0); pushU16(ch, 0); pushU16(ch, 0);
+    pushU32(ch, 0); pushU32(ch, offset);
+    central.push(new Uint8Array(ch), nameB);
+
+    offset += lhB.length + nameB.length + dataB.length;
+  }
+
+  let cdSize = 0;
+  for (const c of central) cdSize += c.length;
+  const eocd = [];
+  pushU32(eocd, 0x06054b50); pushU16(eocd, 0); pushU16(eocd, 0);
+  pushU16(eocd, files.length); pushU16(eocd, files.length);
+  pushU32(eocd, cdSize); pushU32(eocd, offset); pushU16(eocd, 0);
+
+  return new Blob([...parts, ...central, new Uint8Array(eocd)], {
+    type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+  });
+}
+
+function exportXlsx() {
+  const inlineCell = (ref, text, styleIdx) =>
+    `<c r="${ref}" t="inlineStr" s="${styleIdx}"><is><t xml:space="preserve">${xmlEsc(text)}</t></is></c>`;
+
+  let sheetRows = [];
+  let merges = [];
+  let rNum = 1;
+
+  // Header row (style 1)
+  sheetRows.push(
+    `<row r="${rNum}" ht="28" customHeight="1">` +
+    inlineCell(`A${rNum}`, "Тип инфраструктуры / требования", 1) +
+    inlineCell(`B${rNum}`, "Единица измерения", 1) +
+    inlineCell(`C${rNum}`, "Значение", 1) +
+    inlineCell(`D${rNum}`, "Основание (пункт по ПЗЗ, МНГП)", 1) +
+    `</row>`
+  );
+  rNum++;
+
+  for (const r of currentRows) {
+    if (r.sec) {
+      sheetRows.push(
+        `<row r="${rNum}" ht="22" customHeight="1">` +
+        inlineCell(`A${rNum}`, r.sec, 2) +
+        inlineCell(`B${rNum}`, "", 2) +
+        inlineCell(`C${rNum}`, "", 2) +
+        inlineCell(`D${rNum}`, "", 2) +
+        `</row>`
+      );
+      merges.push(`<mergeCell ref="A${rNum}:D${rNum}"/>`);
+    } else {
+      sheetRows.push(
+        `<row r="${rNum}" ht="26" customHeight="1">` +
+        inlineCell(`A${rNum}`, r[0], 3) +
+        inlineCell(`B${rNum}`, r[1], 4) +
+        inlineCell(`C${rNum}`, r[2], 5) +
+        inlineCell(`D${rNum}`, r[3], 3) +
+        `</row>`
+      );
+    }
+    rNum++;
+  }
+
+  const mergeXml = merges.length ? `<mergeCells count="${merges.length}">${merges.join("")}</mergeCells>` : "";
+
+  const sheetXml =
+    `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+    `<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">` +
+    `<cols>` +
+    `<col min="1" max="1" width="54" customWidth="1"/>` +
+    `<col min="2" max="2" width="18" customWidth="1"/>` +
+    `<col min="3" max="3" width="18" customWidth="1"/>` +
+    `<col min="4" max="4" width="56" customWidth="1"/>` +
+    `</cols>` +
+    `<sheetData>${sheetRows.join("")}</sheetData>` +
+    mergeXml +
+    `</worksheet>`;
+
+  const stylesXml =
+    `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+    `<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">` +
+    `<fonts count="4">` +
+    `<font><sz val="10"/><name val="Arial"/></font>` +
+    `<font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Arial"/></font>` +
+    `<font><b/><sz val="10"/><color rgb="FF1F4E78"/><name val="Arial"/></font>` +
+    `<font><b/><sz val="10"/><color rgb="FF1B2430"/><name val="Arial"/></font>` +
+    `</fonts>` +
+    `<fills count="4">` +
+    `<fill><patternFill patternType="none"/></fill>` +
+    `<fill><patternFill patternType="gray125"/></fill>` +
+    `<fill><patternFill patternType="solid"><fgColor rgb="FF1F4E78"/></patternFill></fill>` +
+    `<fill><patternFill patternType="solid"><fgColor rgb="FFE9EFF7"/></patternFill></fill>` +
+    `</fills>` +
+    `<borders count="2">` +
+    `<border><left/><right/><top/><bottom/><diagonal/></border>` +
+    `<border><left style="thin"><color rgb="FFBFBFBF"/></left><right style="thin"><color rgb="FFBFBFBF"/></right><top style="thin"><color rgb="FFBFBFBF"/></top><bottom style="thin"><color rgb="FFBFBFBF"/></bottom><diagonal/></border>` +
+    `</borders>` +
+    `<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>` +
+    `<cellXfs count="6">` +
+    `<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>` +
+    `<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>` +
+    `<xf numFmtId="0" fontId="2" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf>` +
+    `<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center" wrapText="1"/></xf>` +
+    `<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>` +
+    `<xf numFmtId="0" fontId="3" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>` +
+    `</cellXfs>` +
+    `</styleSheet>`;
+
+  const contentTypes =
+    `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+    `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">` +
+    `<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>` +
+    `<Default Extension="xml" ContentType="application/xml"/>` +
+    `<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>` +
+    `<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>` +
+    `<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>` +
+    `</Types>`;
+
+  const rootRels =
+    `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+    `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">` +
+    `<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>` +
+    `</Relationships>`;
+
+  const wbXml =
+    `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+    `<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">` +
+    `<sheets><sheet name="Справка_показателей" sheetId="1" r:id="rId1"/></sheets>` +
+    `</workbook>`;
+
+  const wbRels =
+    `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+    `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">` +
+    `<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>` +
+    `<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>` +
+    `</Relationships>`;
+
+  const blob = buildZip([
+    { name: "[Content_Types].xml", data: contentTypes },
+    { name: "_rels/.rels", data: rootRels },
+    { name: "xl/workbook.xml", data: wbXml },
+    { name: "xl/_rels/workbook.xml.rels", data: wbRels },
+    { name: "xl/styles.xml", data: stylesXml },
+    { name: "xl/worksheets/sheet1.xml", data: sheetXml },
+  ]);
+
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `Справка_КРТ_Гвардейская_${el("inMngp").value}м2.xlsx`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+el("btnExportXlsx").addEventListener("click", exportXlsx);
+
+syncFromMngp(200000, null);
+</script>
+</body>
+</html>
